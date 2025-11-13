@@ -52,22 +52,50 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq" className="faq-section">
-      <h2>Preguntas Frecuentes</h2>
+    <section 
+      id="faq" 
+      className="faq-section" 
+      role="region" 
+      aria-labelledby="faq-title"
+    >
+      <h2 id="faq-title">Preguntas Frecuentes</h2>
       <div className="faq-container">
-        {faqs.map((item, index) => (
-          <div
-            key={index}
-            className={`faq-item ${activeIndex === index ? "active" : ""}`}
-            onClick={() => toggleFAQ(index)}
-          >
-            <div className="faq-question">
-              {item.question}
-              <span className="faq-toggle">{activeIndex === index ? "-" : "+"}</span>
+        {faqs.map((item, index) => {
+          const isActive = activeIndex === index;
+          const questionId = `faq-question-${index}`;
+          const answerId = `faq-answer-${index}`;
+          return (
+            <div key={index} className={`faq-item ${isActive ? "active" : ""}`}>
+              {/* Botón en lugar de div para navegación accesible */}
+              <button
+                className="faq-question"
+                id={questionId}
+                aria-expanded={isActive}
+                aria-controls={answerId}
+                onClick={() => toggleFAQ(index)}
+              >
+                <span>{item.question}</span>
+                <span 
+                  className="faq-toggle" 
+                  aria-hidden="true"
+                >
+                  {isActive ? "-" : "+"}
+                </span>
+              </button>
+
+              {/* Región accesible con relación semántica */}
+              <div
+                id={answerId}
+                className="faq-answer"
+                role="region"
+                aria-labelledby={questionId}
+                hidden={!isActive}
+              >
+                {item.answer}
+              </div>
             </div>
-            <div className="faq-answer">{item.answer}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

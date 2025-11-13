@@ -1,21 +1,34 @@
 import React from 'react';
-import botImage from '../../assets/botlogin.png'; // 👈 asegúrate de tener la imagen en /assets
-import logo from '../../assets/logo.png';   // 👈 logo FintraX en /assets
+import botImage from '../../assets/botlogin.png';
+import logo from '../../assets/logo.png';
 
 const BrandSection = () => {
   return (
-    <div className="brand-section">
-      <div className="brand-overlay"></div>
+    <section className="brand-section" role="banner" aria-label="Sección de marca FintraX">
+      <div className="brand-overlay" aria-hidden="true"></div>
       
       <div className="brand-content">
-        <div className="logo-container">
-          <img src={logo} alt="FintraX Logo" className="brand-logo" />
-        </div>
-        <div className="bot-container">
-          <img src={botImage} alt="FintraX Bot" className="bot-img" />
-        </div>
+        <header className="logo-container">
+          {/* Perceptible: texto alternativo descriptivo */}
+          <img 
+            src={logo} 
+            alt="Logo oficial de FintraX, plataforma de educación financiera" 
+            className="brand-logo" 
+          />
+          {/* Robusta: encabezado semántico */}
+          <h1 className="sr-only">Bienvenida a FintraX</h1>
+        </header>
+
+        <figure className="bot-container">
+          <img 
+            src={botImage} 
+            alt="Ilustración del asistente virtual de FintraX" 
+            className="bot-img" 
+          />
+          <figcaption className="sr-only">Asistente virtual de ayuda</figcaption>
+        </figure>
       </div>
-    </div>
+    </section>
   );
 };
 

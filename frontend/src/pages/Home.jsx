@@ -9,13 +9,21 @@ import CallToAction from "../components/CallToAction";
 export default function Home() {
   return (
     <>
-      <Navbar />
-      <Hero />
-      <WhyFintrax />
-      <HowItWorks />
-      <FAQ />
-      <CallToAction />
-      <Footer />
+      <header role="banner">
+        <Navbar />
+      </header>
+
+      <main role="main">
+        <Hero />
+        <WhyFintrax />
+        <HowItWorks /> {/* Corregido el nombre y los caracteres especiales */}
+        <FAQ />
+        <CallToAction />
+      </main>
+
+      <footer role="contentinfo">
+        <Footer />
+      </footer>
     </>
   );
 }

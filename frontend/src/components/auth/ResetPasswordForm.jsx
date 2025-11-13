@@ -1,4 +1,3 @@
-// common/auth/ResetPasswordForm.jsx
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Input from '../common/input';
@@ -19,7 +18,6 @@ const ResetPasswordForm = () => {
   const [mensaje, setMensaje] = useState('');
   const [tokenValido, setTokenValido] = useState(false);
 
-  // Validar token al cargar la página
   useEffect(() => {
     const validarToken = async () => {
       if (!token) {
@@ -54,48 +52,35 @@ const ResetPasswordForm = () => {
   }, [token]);
 
   const handleInputChange = (name, value) => {
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    
-    // Limpiar error del campo cuando el usuario empieza a escribir
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
-    }
-    
-    // Limpiar mensaje cuando el usuario empieza a escribir
-    if (mensaje) {
-      setMensaje('');
-    }
+    setFormData(prev => ({ ...prev, [name]: value }));
+
+    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
+    if (mensaje) setMensaje('');
   };
 
   const validateForm = () => {
     const newErrors = {};
-    
+
     if (!formData.nuevaPassword) {
       newErrors.nuevaPassword = 'La nueva contraseña es requerida';
     } else if (formData.nuevaPassword.length < 6) {
       newErrors.nuevaPassword = 'La contraseña debe tener al menos 6 caracteres';
     }
-    
+
     if (!formData.confirmarPassword) {
       newErrors.confirmarPassword = 'Debes confirmar la contraseña';
     } else if (formData.nuevaPassword !== formData.confirmarPassword) {
       newErrors.confirmarPassword = 'Las contraseñas no coinciden';
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
     if (!validateForm()) return;
+
     setIsLoading(true);
     setMensaje('');
     setErrors({});
@@ -103,12 +88,10 @@ const ResetPasswordForm = () => {
     try {
       const response = await fetch('http://localhost:3000/api/usuarios/reset-password', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-          token, 
-          nuevaPassword: formData.nuevaPassword 
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token,
+          nuevaPassword: formData.nuevaPassword
         }),
       });
 
@@ -116,10 +99,7 @@ const ResetPasswordForm = () => {
 
       if (response.ok) {
         setMensaje(data.mensaje);
-        // Redirigir al login después de 2 segundos
-        setTimeout(() => {
-          navigate('/login');
-        }, 2000);
+        setTimeout(() => navigate('/login'), 2000);
       } else {
         throw new Error(data.error || 'Error al restablecer la contraseña');
       }
@@ -131,25 +111,21 @@ const ResetPasswordForm = () => {
     }
   };
 
-  const handleRequestNewLink = () => {
-    navigate('/forgot-password');
-  };
+  const handleRequestNewLink = () => navigate('/forgot-password');
 
-  // Mostrar loading mientras valida el token
   if (validatingToken) {
     return (
-      <div className="loading-container">
-        <div className="spinner"></div>
+      <div className="loading-container" role="status" aria-live="polite">
+        <div className="spinner" aria-hidden="true"></div>
         <p>Validando enlace...</p>
       </div>
     );
   }
 
-  // Si el token no es válido
   if (!tokenValido) {
     return (
-      <div className="error-container">
-        <div className="error-icon">
+      <section className="error-container" role="alert">
+        <div className="error-icon" aria-hidden="true">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
               strokeLinecap="round"
@@ -169,51 +145,71 @@ const ResetPasswordForm = () => {
         >
           Solicitar nuevo enlace
         </Button>
-      </div>
+      </section>
     );
   }
 
   return (
-    <form className="reset-password-form" onSubmit={handleSubmit}>
-      <div className="reset-password-header">
-        <h1>Crear Nueva Contraseña</h1>
+    <main
+      className="reset-password-form"
+      role="form"
+      aria-labelledby="reset-password-title"
+    >
+      <header className="reset-password-header">
+        <h1 id="reset-password-title">Crear Nueva Contraseña</h1>
         <p>Ingresa tu nueva contraseña para tu cuenta</p>
-      </div>
+      </header>
 
       {errors.general && (
-        <div className="error-message general-error">
+        <div className="error-message general-error" aria-live="assertive">
           {errors.general}
         </div>
       )}
 
       {mensaje && (
-        <div className="success-message">
+        <div className="success-message" role="status" aria-live="polite">
           {mensaje} Redirigiendo...
         </div>
       )}
-      
+
       <div className="form-group">
+        <label htmlFor="nuevaPassword">Nueva contraseña</label>
         <Input
+          id="nuevaPassword"
           type="password"
           name="nuevaPassword"
-          placeholder="Nueva contraseña (mínimo 6 caracteres)"
+          placeholder="Mínimo 6 caracteres"
           value={formData.nuevaPassword}
           onChange={handleInputChange}
           error={errors.nuevaPassword}
+          aria-describedby={errors.nuevaPassword ? 'nuevaPassword-error' : undefined}
           disabled={isLoading}
         />
+        {errors.nuevaPassword && (
+          <span id="nuevaPassword-error" className="error-text" aria-live="assertive">
+            {errors.nuevaPassword}
+          </span>
+        )}
       </div>
 
       <div className="form-group">
+        <label htmlFor="confirmarPassword">Confirmar contraseña</label>
         <Input
+          id="confirmarPassword"
           type="password"
           name="confirmarPassword"
-          placeholder="Confirmar contraseña"
+          placeholder="Confirma tu nueva contraseña"
           value={formData.confirmarPassword}
           onChange={handleInputChange}
           error={errors.confirmarPassword}
+          aria-describedby={errors.confirmarPassword ? 'confirmarPassword-error' : undefined}
           disabled={isLoading}
         />
+        {errors.confirmarPassword && (
+          <span id="confirmarPassword-error" className="error-text" aria-live="assertive">
+            {errors.confirmarPassword}
+          </span>
+        )}
       </div>
 
       <div className="form-actions">
@@ -235,7 +231,7 @@ const ResetPasswordForm = () => {
           Solicitar nuevo enlace
         </Button>
       </div>
-    </form>
+    </main>
   );
 };
 

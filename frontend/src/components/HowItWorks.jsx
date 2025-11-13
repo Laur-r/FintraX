@@ -31,19 +31,32 @@ export default function HowItWorks() {
   ];
 
   return (
-    <section id="how-it-works" className="how-it-works">
+    <section 
+      id="how-it-works" 
+      className="how-it-works"
+      aria-labelledby="how-title"
+      role="region"
+    >
       <div className="how-header">
-        <h2>¿Cómo funciona?</h2>
+        <h2 id="how-title">¿Cómo funciona?</h2>
         <p>
           Aprende a usar Fintrax de manera rápida con estos videos explicativos.
         </p>
       </div>
 
+      {/* Texto solo visible para lectores de pantalla */}
+      <p className="sr-only">
+        Usa las flechas o el mouse para desplazarte entre los pasos del tutorial interactivo.
+      </p>
+
       <Swiper
-        effect={"coverflow"}
+        role="group"
+        aria-roledescription="Carrusel de pasos explicativos"
+        aria-label="Tutorial de uso de Fintrax"
+        effect="coverflow"
         grabCursor={true}
         centeredSlides={true}
-        slidesPerView={3}   
+        slidesPerView={3}
         spaceBetween={40}
         navigation
         pagination={{ clickable: true }}
@@ -53,25 +66,31 @@ export default function HowItWorks() {
           stretch: 0,
           depth: 200,
           modifier: 1,
-          scale: 0.85,   
+          scale: 0.85,
           slideShadows: false
         }}
         modules={[Navigation, Pagination, Autoplay, EffectCoverflow]}
         className="how-carousel"
       >
         {steps.map((step, index) => (
-          <SwiperSlide key={index}>
-            <div className="video-item">
+          <SwiperSlide 
+            key={index}
+            role="group"
+            aria-roledescription={`Paso ${index + 1} de ${steps.length}`}
+            aria-label={step.title}
+          >
+            <article className="video-item">
               <iframe
                 src={step.videoUrl}
-                title={step.title}
+                title={`Video: ${step.title}`}
                 frameBorder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
+                aria-describedby={`desc-${index}`}
               ></iframe>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
-            </div>
+              <h3 id={`title-${index}`}>{step.title}</h3>
+              <p id={`desc-${index}`}>{step.description}</p>
+            </article>
           </SwiperSlide>
         ))}
       </Swiper>
