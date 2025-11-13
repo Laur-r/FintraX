@@ -28,7 +28,6 @@ export default function Hero() {
           />
         </div>
       </div>
-
       <figure className="hero-image">
         <img
           src="/bot.png"
